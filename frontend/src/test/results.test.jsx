@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import HeroBanner from '../components/HeroBanner.jsx';
+import PanelRecommendationCard from '../components/PanelRecommendationCard.jsx';
 import MetricGrid from '../components/MetricGrid.jsx';
 import TipsList from '../components/TipsList.jsx';
 import ScoreBadge from '../components/ScoreBadge.jsx';
@@ -21,6 +22,24 @@ describe('HeroBanner', () => {
   it('displays the monthly savings amount', () => {
     render(<HeroBanner monthlySavings={4500} systemSizeKw={5} paybackYears={3.9} city="Hyderabad" state="Telangana" />);
     expect(screen.getByTestId('hero-savings').textContent).toMatch(/4,500/);
+  });
+});
+
+describe('PanelRecommendationCard', () => {
+  it('renders when panel summary is present', () => {
+    render(
+      <PanelRecommendationCard
+        result={{
+          recommendedSystemSizeKw: 6,
+          idealSystemSizeKw: 10,
+          panelRecommendationSummary: 'Semi-urban cap applied.',
+          recommendedPanelCount: 12,
+          panelWattage: 540,
+          areaLabel: 'Semi-Urban',
+        }}
+      />
+    );
+    expect(screen.getByTestId('panel-recommendation')).toBeInTheDocument();
   });
 });
 

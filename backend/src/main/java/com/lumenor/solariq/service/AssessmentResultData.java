@@ -21,4 +21,6 @@ public class AssessmentResultData {
     private int roofAreaRequiredSqft;
     private boolean roofAreaSufficient;
     private List<ProjectionYear> projection25yr;
+    private double idealSystemSizeKw;
+    private PanelRecommendation panelRecommendation;
 }

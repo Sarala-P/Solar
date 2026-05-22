@@ -8,7 +8,8 @@ Lumenor's sales team was spending hours on each lead manually estimating system 
 
 ## Features
 
-- **4-step calculator** — location, monthly bill, property type, roof — defaults to a low-friction Telangana/Hyderabad/residential/Rs 3000 setup
+- **4-step calculator** — GPS/search location API (OpenStreetMap), area-type panel sizing, monthly bill, property type, roof
+- **Personalized panel recommendations** — rural (≤5 kW), semi-urban (≤8 kW), urban (≤12 kW), metro (≤20 kW) with panel count & wattage
 - **Solar math engine** — 10 Indian states with per-state tariff, peak sun hours, and installation cost; commercial/industrial tariff multipliers; system size rounded to 0.5 kW increments
 - **MNRE PM Surya Ghar subsidy** — exact split formula for residential (1–3 kW), capped above 3 kW, zero for commercial/industrial
 - **25-year financial projection** — 3% annual tariff escalation, 0.5% panel degradation, payback-year marker
@@ -51,7 +52,7 @@ mvn spring-boot:run
 
 Server: `http://localhost:8080`
 
-The default config in `application.properties` points to PostgreSQL on `localhost:5433` with username `navinnaik` and no password (Homebrew Postgres trust auth). Override with environment variables — see the table below.
+The default config in `application.properties` points to PostgreSQL on `localhost:5433` with username `gangaKrishnan` and no password by default. Override with environment variables — see the table below.
 
 ## Frontend setup
 
@@ -68,7 +69,7 @@ Dev server: `http://localhost:5173` — proxies `/api` → `http://localhost:808
 | Variable          | Default                                          | Description                                  |
 |-------------------|--------------------------------------------------|----------------------------------------------|
 | `DB_URL`          | `jdbc:postgresql://localhost:5433/solariq`       | PostgreSQL JDBC URL                          |
-| `DB_USERNAME`     | `navinnaik`                                      | PostgreSQL user                              |
+| `DB_USERNAME`     | `gangaKrishnan`                                  | PostgreSQL user                              |
 | `DB_PASSWORD`     | (empty)                                          | PostgreSQL password                          |
 | `JPA_DDL_AUTO`    | `update`                                         | Hibernate DDL strategy                       |
 | `JPA_SHOW_SQL`    | `true`                                           | Log SQL statements                           |
@@ -80,7 +81,9 @@ Dev server: `http://localhost:5173` — proxies `/api` → `http://localhost:808
 
 | Method | Path                                        | Auth   | Description                                                            |
 |--------|---------------------------------------------|--------|------------------------------------------------------------------------|
-| POST   | `/api/v1/assess`                            | None   | Run a solar assessment. Body: location + bill + property. Returns full result + leadScore. |
+| GET    | `/api/v1/location/search?q=`                | None   | Search Indian localities (OpenStreetMap Nominatim). |
+| GET    | `/api/v1/location/reverse?lat=&lon=`        | None   | Reverse geocode coordinates to city/state + suggested area type. |
+| POST   | `/api/v1/assess`                            | None   | Run a solar assessment. Body: location + `areaType` + bill + property. Returns panel recommendation + leadScore. |
 | POST   | `/api/v1/assess/{assessmentId}/capture`     | None   | Attach contact info (name/email/phone) to an existing assessment.      |
 | GET    | `/api/v1/leads?status=&state=&minScore=`    | Basic  | List leads (filters optional). Ordered by score descending.            |
 | PATCH  | `/api/v1/leads/{leadId}/status`             | Basic  | Update lead status. Body: `{status, notes?, assignedTo?}`. Allowed status: `new`, `contacted`, `site_visit`, `converted`, `lost`. |
@@ -143,4 +146,4 @@ karunkar_project/
 
 ## Author
 
-**Bhukya Naveen** — Full Stack AI Engineer
+**Ganga Bhavani Kunapureddy** —  Java Full Stack 

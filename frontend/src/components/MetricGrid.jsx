@@ -4,36 +4,20 @@ function MetricCard({ label, value, sub, highlight, testId }) {
   return (
     <div
       data-testid={testId}
-      style={{
-        background: highlight ? '#fff8e6' : 'white',
-        border: highlight ? '1px solid #f4b324' : '1px solid #eaeaea',
-        borderRadius: 12,
-        padding: 18,
-      }}
+      className={`metric-card ${highlight ? 'metric-card--highlight' : ''}`}
     >
-      <div style={{ fontSize: 12, color: '#6e6e6e', textTransform: 'uppercase', letterSpacing: 0.5 }}>
-        {label}
-      </div>
-      <div style={{ fontSize: 22, fontWeight: 700, marginTop: 6, color: highlight ? '#a96d00' : '#1a1a1a' }}>
-        {value}
-      </div>
-      {sub && <div style={{ fontSize: 13, color: '#6e6e6e', marginTop: 4 }}>{sub}</div>}
+      <div className="metric-card__label">{label}</div>
+      <div className="metric-card__value">{value}</div>
+      {sub && <div className="metric-card__sub">{sub}</div>}
     </div>
   );
 }
 
 export default function MetricGrid({ result }) {
+  const sizeKw = result.recommendedSystemSizeKw || result.systemSizeKw;
   return (
-    <div
-      data-testid="metric-grid"
-      style={{
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-        gap: 14,
-        marginBottom: 24,
-      }}
-    >
-      <MetricCard testId="metric-system-size" label="System size" value={formatKw(result.systemSizeKw)} />
+    <div className="metric-grid" data-testid="metric-grid">
+      <MetricCard testId="metric-system-size" label="Recommended size" value={formatKw(sizeKw)} />
       <MetricCard testId="metric-install-cost" label="Installation cost" value={formatRupees(result.installCost)} />
       <MetricCard
         testId="metric-subsidy"
@@ -44,7 +28,7 @@ export default function MetricGrid({ result }) {
       />
       <MetricCard testId="metric-net-cost" label="Net cost after subsidy" value={formatRupees(result.netCost)} />
       <MetricCard testId="metric-annual-savings" label="Annual savings" value={formatRupees(result.annualSavings)} />
-      <MetricCard testId="metric-co2" label="CO2 offset / year" value={formatTonnes(result.co2OffsetKg)} sub="equivalent" />
+      <MetricCard testId="metric-co2" label="CO₂ offset / year" value={formatTonnes(result.co2OffsetKg)} sub="grid equivalent" />
     </div>
   );
 }

@@ -37,6 +37,7 @@ class DtoValidationTest {
         r.setMonthlyBill(new BigDecimal("4500"));
         r.setRoofType("flat_rcc");
         r.setOwnership("own");
+        r.setAreaType("urban");
         return r;
     }
 

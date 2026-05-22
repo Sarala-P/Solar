@@ -69,9 +69,19 @@ public class LeadService {
 
         Lead saved = repo.save(lead);
 
+        PanelRecommendation panelRec = result.getPanelRecommendation();
+
         return AssessmentResponseDTO.builder()
                 .assessmentId(saved.getId().toString())
                 .systemSizeKw(result.getSystemSizeKw())
+                .idealSystemSizeKw(panelRec != null ? panelRec.getIdealSystemSizeKw() : result.getSystemSizeKw())
+                .recommendedSystemSizeKw(panelRec != null ? panelRec.getRecommendedSystemSizeKw() : result.getSystemSizeKw())
+                .recommendedPanelCount(panelRec != null ? panelRec.getPanelCount() : 0)
+                .panelWattage(panelRec != null ? panelRec.getPanelWattage() : 540)
+                .panelRecommendationSummary(panelRec != null ? panelRec.getSummary() : null)
+                .areaType(panelRec != null ? panelRec.getAreaType() : req.getAreaType())
+                .areaLabel(panelRec != null ? panelRec.getAreaLabel() : null)
+                .sizeCappedForArea(panelRec != null && panelRec.isSizeCappedForArea())
                 .installCost(result.getInstallCost())
                 .monthlySavings(result.getMonthlySavings())
                 .annualSavings(result.getAnnualSavings())

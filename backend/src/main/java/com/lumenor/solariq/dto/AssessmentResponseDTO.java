@@ -25,4 +25,12 @@ public class AssessmentResponseDTO {
     private List<String> aiTips;
     private int leadScore;
     private List<ProjectionYearDTO> projection25yr;
+    private String areaType;
+    private String areaLabel;
+    private double idealSystemSizeKw;
+    private double recommendedSystemSizeKw;
+    private int recommendedPanelCount;
+    private int panelWattage;
+    private String panelRecommendationSummary;
+    private boolean sizeCappedForArea;
 }

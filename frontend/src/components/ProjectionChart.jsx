@@ -1,13 +1,6 @@
 import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ReferenceLine,
-  ResponsiveContainer,
-  Legend,
+  LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip,
+  ReferenceLine, ResponsiveContainer, Legend, Area, ComposedChart,
 } from 'recharts';
 import { formatRupees } from '../utils/formatters.js';
 
@@ -36,34 +29,47 @@ export default function ProjectionChart({ projection, netCost }) {
   const total25 = projection.length > 0 ? projection[projection.length - 1].cumulativeSavings : 0;
 
   return (
-    <div data-testid="projection-chart">
-      <div style={{ width: '100%', height: 360, background: 'white', borderRadius: 12, padding: 16, border: '1px solid #eaeaea' }}>
-        <ResponsiveContainer>
-          <LineChart data={data} margin={{ top: 20, right: 30, left: 10, bottom: 10 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#eaeaea" />
-            <XAxis dataKey="year" tick={{ fontSize: 12 }} label={{ value: 'Year', position: 'insideBottom', offset: -5, fontSize: 12 }} />
-            <YAxis tickFormatter={yAxisFormatter} tick={{ fontSize: 12 }} />
-            <Tooltip formatter={(v) => formatRupees(v)} labelFormatter={(l) => `Year ${l}`} />
-            <Legend wrapperStyle={{ fontSize: 13 }} />
-            <ReferenceLine y={0} stroke="#888" strokeDasharray="4 4" />
-            {paybackYear && (
-              <ReferenceLine
-                x={paybackYear}
-                stroke="#1f7a4d"
-                strokeDasharray="2 4"
-                label={{ value: `Break-even Yr ${paybackYear}`, position: 'top', fill: '#1f7a4d', fontSize: 12, fontWeight: 600 }}
-              />
-            )}
-            <Line type="monotone" dataKey="cumulativeSavings" stroke="#1f7a4d" strokeWidth={2.5} dot={false} name="Cumulative savings" />
-            <Line type="monotone" dataKey="netPosition" stroke="#2563eb" strokeWidth={2.5} dot={false} name="Net position" />
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
-      <div style={{ textAlign: 'center', marginTop: 18 }}>
-        <div style={{ fontSize: 13, color: '#6e6e6e' }}>Total 25 year savings</div>
-        <div style={{ fontSize: 32, fontWeight: 800, color: '#1f7a4d', marginTop: 4 }}>
+    <div data-testid="projection-chart" className="chart-card glass-card--hover" style={{ marginBottom: 28 }}>
+      <h3 className="chart-card__title">Cumulative savings vs net position</h3>
+      <ResponsiveContainer width="100%" height={380}>
+        <ComposedChart data={data} margin={{ top: 16, right: 24, left: 8, bottom: 8 }}>
+          <defs>
+            <linearGradient id="savingsGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#10b981" stopOpacity={0.35} />
+              <stop offset="100%" stopColor="#10b981" stopOpacity={0} />
+            </linearGradient>
+          </defs>
+          <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.25)" />
+          <XAxis dataKey="year" tick={{ fontSize: 12, fill: '#64748b' }} />
+          <YAxis tickFormatter={yAxisFormatter} tick={{ fontSize: 11, fill: '#64748b' }} />
+          <Tooltip
+            formatter={(v) => formatRupees(v)}
+            labelFormatter={(l) => `Year ${l}`}
+            contentStyle={{ borderRadius: 12, border: '1px solid #e2e8f0', boxShadow: '0 8px 24px rgba(0,0,0,0.1)' }}
+          />
+          <Legend wrapperStyle={{ fontSize: 13, paddingTop: 12 }} />
+          <ReferenceLine y={0} stroke="#94a3b8" strokeDasharray="4 4" />
+          {paybackYear && (
+            <ReferenceLine
+              x={paybackYear}
+              stroke="#10b981"
+              strokeDasharray="4 4"
+              label={{ value: `Break-even Y${paybackYear}`, position: 'top', fill: '#059669', fontSize: 12, fontWeight: 700 }}
+            />
+          )}
+          <Area type="monotone" dataKey="cumulativeSavings" fill="url(#savingsGrad)" stroke="none" />
+          <Line type="monotone" dataKey="cumulativeSavings" stroke="#10b981" strokeWidth={3} dot={false} name="Cumulative savings" />
+          <Line type="monotone" dataKey="netPosition" stroke="#3b82f6" strokeWidth={2.5} dot={false} name="Net position" />
+        </ComposedChart>
+      </ResponsiveContainer>
+      <div style={{ textAlign: 'center', marginTop: 24, paddingTop: 20, borderTop: '2px solid #f1f5f9' }}>
+        <div style={{ fontSize: 12, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', fontWeight: 700 }}>
+          Total 25-year savings
+        </div>
+        <div style={{ fontFamily: 'var(--font-display)', fontSize: 'clamp(1.75rem, 5vw, 2.5rem)', fontWeight: 800, color: '#059669', marginTop: 8 }}>
           {formatRupees(total25)}
         </div>
+        <div style={{ fontSize: 13, color: 'var(--text-muted)', marginTop: 6 }}>Net investment after subsidy: {formatRupees(netCost)}</div>
       </div>
     </div>
   );

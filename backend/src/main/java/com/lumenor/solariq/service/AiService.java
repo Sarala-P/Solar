@@ -65,7 +65,12 @@ public class AiService {
         if (req.getRoofAreaSqft() != null) {
             sb.append("Roof area available: ").append(req.getRoofAreaSqft()).append(" sq ft\n");
         }
+        sb.append("Area type: ").append(req.getAreaType()).append("\n");
+        sb.append("Ideal system size from usage: ").append(result.getIdealSystemSizeKw()).append(" kW\n");
         sb.append("Recommended system size: ").append(result.getSystemSizeKw()).append(" kW\n");
+        if (result.getPanelRecommendation() != null) {
+            sb.append("Panel recommendation: ").append(result.getPanelRecommendation().getSummary()).append("\n");
+        }
         sb.append("Installation cost: Rs ").append(result.getInstallCost()).append("\n");
         sb.append("Monthly savings: Rs ").append(result.getMonthlySavings()).append("\n");
         sb.append("Payback period: ").append(result.getPaybackYears()).append(" years\n");
@@ -140,10 +145,19 @@ public class AiService {
         );
 
         List<String> tips = new ArrayList<>(3);
-        tips.add(String.format(
-                "Your %s roof is well-suited for a %.1f kW system — make sure the panels are tilted around 15-20 degrees facing south for peak generation through the year.",
-                roofType, result.getSystemSizeKw()
-        ));
+        String areaLabel = formatAreaLabel(req.getAreaType());
+        if (result.getPanelRecommendation() != null) {
+            PanelRecommendation pr = result.getPanelRecommendation();
+            tips.add(String.format(
+                    "%s — %s",
+                    areaLabel, pr.getSummary()
+            ));
+        } else {
+            tips.add(String.format(
+                    "Your %s roof is well-suited for a %.1f kW system — tilt panels 15-20° south for peak generation.",
+                    roofType, result.getSystemSizeKw()
+            ));
+        }
         tips.add(String.format(
                 "In %s, sign up for net metering with your local DISCOM right after installation so any extra power you generate is credited back against your future bills.",
                 state
@@ -161,5 +175,15 @@ public class AiService {
 
     private String safe(String s, String fallback) {
         return (s == null || s.isBlank()) ? fallback : s;
+    }
+
+    private String formatAreaLabel(String areaType) {
+        if (areaType == null) return "Urban area";
+        return switch (areaType) {
+            case "rural" -> "Rural area";
+            case "semi_urban" -> "Semi-urban area";
+            case "metro" -> "Metro city";
+            default -> "Urban area";
+        };
     }
 }

@@ -49,6 +49,14 @@ public class AssessmentRequestDTO {
     @Pattern(regexp = "own|rented", message = "ownership must be one of own, rented")
     private String ownership = "own";
 
+    @Pattern(regexp = "rural|semi_urban|urban|metro",
+            message = "areaType must be one of rural, semi_urban, urban, metro")
+    private String areaType = "urban";
+
+    public String getAreaType() {
+        return areaType == null ? "urban" : areaType;
+    }
+
     public String getRoofType() {
         return roofType == null ? "flat_rcc" : roofType;
     }

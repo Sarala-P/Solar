@@ -1,10 +1,27 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import ProgressBar from '../components/ProgressBar.jsx';
 import StepLocation from '../components/StepLocation.jsx';
 import StepBill from '../components/StepBill.jsx';
 import StepProperty from '../components/StepProperty.jsx';
 import StepRoof from '../components/StepRoof.jsx';
+
+vi.mock('../services/locationService.js', () => ({
+  searchLocations: vi.fn().mockResolvedValue([]),
+  reverseGeocode: vi.fn(),
+  getCurrentPosition: vi.fn(),
+}));
+
+const locationProps = {
+  state: 'Telangana',
+  city: 'Hyderabad',
+  areaType: 'urban',
+  locationLabel: 'Hyderabad, Telangana',
+  onStateChange: () => {},
+  onCityChange: () => {},
+  onAreaTypeChange: () => {},
+  onLocationLabelChange: () => {},
+};
 
 describe('ProgressBar', () => {
   it('renders the correct number of step segments', () => {
@@ -22,17 +39,30 @@ describe('ProgressBar', () => {
 });
 
 describe('StepLocation', () => {
-  it('renders a dropdown with all 10 states as options', () => {
-    render(<StepLocation state="Telangana" city="" onStateChange={() => {}} onCityChange={() => {}} />);
-    const dropdown = screen.getByRole('combobox');
+  it('renders state dropdown with 10 states', () => {
+    render(<StepLocation {...locationProps} />);
+    const dropdown = screen.getByTestId('state-select');
     expect(dropdown.querySelectorAll('option').length).toBe(10);
   });
 
   it('calls onStateChange when the dropdown value changes', () => {
     const spy = vi.fn();
-    render(<StepLocation state="Telangana" city="" onStateChange={spy} onCityChange={() => {}} />);
-    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'Karnataka' } });
+    render(<StepLocation {...locationProps} onStateChange={spy} />);
+    fireEvent.change(screen.getByTestId('state-select'), { target: { value: 'Karnataka' } });
     expect(spy).toHaveBeenCalledWith('Karnataka');
+  });
+
+  it('renders area type options including semi_urban', () => {
+    render(<StepLocation {...locationProps} />);
+    expect(screen.getByTestId('area-semi_urban')).toBeInTheDocument();
+    expect(screen.getByTestId('use-my-location')).toBeInTheDocument();
+  });
+
+  it('calls onAreaTypeChange when area card clicked', () => {
+    const spy = vi.fn();
+    render(<StepLocation {...locationProps} onAreaTypeChange={spy} />);
+    fireEvent.click(screen.getByTestId('area-rural'));
+    expect(spy).toHaveBeenCalledWith('rural');
   });
 });
 

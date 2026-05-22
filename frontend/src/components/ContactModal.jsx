@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import FloatingInput from './ui/FloatingInput.jsx';
+import Button from './ui/Button.jsx';
 import { captureContact } from '../services/api.js';
 
 export default function ContactModal({ assessmentId, isOpen, onClose, onSuccess }) {
@@ -27,8 +29,8 @@ export default function ContactModal({ assessmentId, isOpen, onClose, onSuccess 
       await captureContact(assessmentId, payload);
       setSuccess(true);
       setTimeout(() => {
-        onSuccess && onSuccess();
-        onClose && onClose();
+        onSuccess?.();
+        onClose?.();
       }, 2000);
     } catch (e) {
       setError(e.response?.data?.message || e.message || 'Something went wrong');
@@ -37,60 +39,32 @@ export default function ContactModal({ assessmentId, isOpen, onClose, onSuccess 
   };
 
   return (
-    <div
-      data-testid="contact-modal"
-      onClick={onClose}
-      style={{
-        position: 'fixed', inset: 0,
-        background: 'rgba(15,23,42,0.55)',
-        display: 'flex', alignItems: 'center', justifyContent: 'center',
-        padding: 20, zIndex: 50,
-      }}
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        style={{ background: 'white', borderRadius: 16, padding: 28, maxWidth: 440, width: '100%', position: 'relative' }}
-      >
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close"
-          style={{ position: 'absolute', top: 14, right: 16, border: 'none', background: 'transparent', fontSize: 22, cursor: 'pointer', color: '#6e6e6e' }}
-        >×</button>
+    <div className="modal-overlay" data-testid="contact-modal" onClick={onClose} role="dialog" aria-modal="true">
+      <div className="modal-panel" onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="modal-close" onClick={onClose} aria-label="Close">×</button>
 
         {success ? (
-          <div data-testid="success-message" style={{ textAlign: 'center', padding: 20 }}>
-            <div style={{ fontSize: 48 }}>✅</div>
-            <h2 style={{ marginTop: 12 }}>Thank you!</h2>
-            <p style={{ color: '#6e6e6e' }}>We'll send your detailed report shortly.</p>
+          <div data-testid="success-message" style={{ textAlign: 'center', padding: 24 }}>
+            <div style={{ fontSize: 56, marginBottom: 12 }}>✅</div>
+            <h2 className="step-title">Thank you!</h2>
+            <p className="helper-text">Your detailed report is on its way.</p>
           </div>
         ) : (
           <form onSubmit={submit}>
-            <h2 style={{ marginTop: 0 }}>Get your free detailed report</h2>
-            <p style={{ color: '#6e6e6e', marginTop: 0, fontSize: 14 }}>
-              We'll send a PDF report and a Lumenor expert can call you back.
+            <h2 className="step-title" style={{ marginTop: 0 }}>Get your free report</h2>
+            <p className="step-subtitle" style={{ marginBottom: 24 }}>
+              PDF breakdown, financing options, and a Lumenor expert callback.
             </p>
 
-            <label style={{ display: 'block', marginBottom: 12 }}>
-              <div style={{ fontWeight: 600, marginBottom: 4, fontSize: 13 }}>Name</div>
-              <input type="text" value={name} onChange={(e) => setName(e.target.value)} style={{ width: '100%', padding: 10, border: '1px solid #d1d5db', borderRadius: 8, fontSize: 14 }} />
-            </label>
+            <FloatingInput id="contact-name" label="Name" icon="👤" value={name} onChange={(e) => setName(e.target.value)} />
+            <FloatingInput id="contact-email" label="Email" type="email" icon="✉" value={email} onChange={(e) => setEmail(e.target.value)} />
+            <FloatingInput id="contact-phone" label="Phone" type="tel" icon="📱" value={phone} onChange={(e) => setPhone(e.target.value)} />
 
-            <label style={{ display: 'block', marginBottom: 12 }}>
-              <div style={{ fontWeight: 600, marginBottom: 4, fontSize: 13 }}>Email</div>
-              <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} style={{ width: '100%', padding: 10, border: '1px solid #d1d5db', borderRadius: 8, fontSize: 14 }} />
-            </label>
+            {error && <div data-testid="contact-error" className="float-field__error" style={{ marginBottom: 16 }}>{error}</div>}
 
-            <label style={{ display: 'block', marginBottom: 16 }}>
-              <div style={{ fontWeight: 600, marginBottom: 4, fontSize: 13 }}>Phone</div>
-              <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} style={{ width: '100%', padding: 10, border: '1px solid #d1d5db', borderRadius: 8, fontSize: 14 }} />
-            </label>
-
-            {error && <div data-testid="contact-error" className="error-text" style={{ marginBottom: 12 }}>{error}</div>}
-
-            <button type="submit" className="btn btn-primary" disabled={submitting} style={{ width: '100%' }}>
-              {submitting ? 'Sending…' : 'Send my report'}
-            </button>
+            <Button type="submit" variant="primary" fullWidth glow loading={submitting}>
+              Send my report
+            </Button>
           </form>
         )}
       </div>

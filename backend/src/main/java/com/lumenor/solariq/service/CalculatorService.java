@@ -23,8 +23,14 @@ public class CalculatorService {
     private static final double DEGRADATION_PCT = 0.005;
 
     private static final Map<String, StateConfig> STATE_CONFIGS = new HashMap<>();
+    private static final Map<String, AreaProfile> AREA_PROFILES = new HashMap<>();
+    private static final int DEFAULT_PANEL_WATTAGE = 540;
 
     static {
+        AREA_PROFILES.put("rural", new AreaProfile("rural", "Rural", 5.0, 450));
+        AREA_PROFILES.put("semi_urban", new AreaProfile("semi_urban", "Semi-Urban", 8.0, 540));
+        AREA_PROFILES.put("urban", new AreaProfile("urban", "Urban", 12.0, 540));
+        AREA_PROFILES.put("metro", new AreaProfile("metro", "Metro", 20.0, 550));
         STATE_CONFIGS.put("Telangana", new StateConfig("Telangana", 7.50, 5.2, 50_000));
         STATE_CONFIGS.put("Andhra Pradesh", new StateConfig("Andhra Pradesh", 7.30, 5.3, 50_000));
         STATE_CONFIGS.put("Karnataka", new StateConfig("Karnataka", 7.80, 5.5, 52_000));
@@ -46,6 +52,60 @@ public class CalculatorService {
 
     public Map<String, StateConfig> getAllStateConfigs() {
         return STATE_CONFIGS;
+    }
+
+    public AreaProfile getAreaProfile(String areaType) {
+        if (areaType == null) return AREA_PROFILES.get("urban");
+        AreaProfile profile = AREA_PROFILES.get(areaType);
+        return profile != null ? profile : AREA_PROFILES.get("urban");
+    }
+
+    public PanelRecommendation buildPanelRecommendation(double idealSystemSizeKw, String areaType) {
+        AreaProfile profile = getAreaProfile(areaType);
+        double capped = Math.min(idealSystemSizeKw, profile.getMaxSystemKw());
+        double recommendedKw = roundToHalfKw(Math.max(1.0, capped));
+        boolean cappedForArea = idealSystemSizeKw > profile.getMaxSystemKw() + 0.01;
+
+        int panelWattage = profile.getTypicalPanelWattage();
+        int panelCount = (int) Math.ceil(recommendedKw * 1000.0 / panelWattage);
+        double totalCapacity = BigDecimal.valueOf(panelCount * panelWattage / 1000.0)
+                .setScale(1, RoundingMode.HALF_UP).doubleValue();
+
+        String summary = buildPanelSummary(profile, idealSystemSizeKw, recommendedKw, panelCount, panelWattage, cappedForArea);
+
+        return PanelRecommendation.builder()
+                .areaType(profile.getType())
+                .areaLabel(profile.getLabel())
+                .idealSystemSizeKw(roundToHalfKw(idealSystemSizeKw))
+                .recommendedSystemSizeKw(recommendedKw)
+                .panelCount(panelCount)
+                .panelWattage(panelWattage)
+                .totalPanelCapacityKw(totalCapacity)
+                .summary(summary)
+                .sizeCappedForArea(cappedForArea)
+                .build();
+    }
+
+    private String buildPanelSummary(AreaProfile profile, double idealKw, double recommendedKw,
+                                     int panelCount, int panelWattage, boolean capped) {
+        if (capped) {
+            return String.format(
+                    "For %s areas we recommend systems up to %.0f kW. Your usage suggests %.1f kW, "
+                            + "so we sized a %.1f kW array with %d × %dW panels (%.1f kW installed capacity).",
+                    profile.getLabel(), profile.getMaxSystemKw(), idealKw, recommendedKw,
+                    panelCount, panelWattage, panelCount * panelWattage / 1000.0
+            );
+        }
+        return String.format(
+                "Ideal for your %s location: a %.1f kW system with %d × %dW tier-1 panels "
+                        + "(%.1f kW total capacity) — optimized for local grid tariffs and roof norms.",
+                profile.getLabel(), recommendedKw, panelCount, panelWattage,
+                panelCount * panelWattage / 1000.0
+        );
+    }
+
+    private double roundToHalfKw(double kw) {
+        return Math.max(1.0, Math.round(kw * 2.0) / 2.0);
     }
 
     public double getEffectiveTariff(double baseTariff, String propertyType) {
@@ -114,7 +174,9 @@ public class CalculatorService {
             monthlyUnits = inferMonthlyUnits(monthlyBill, effectiveTariff);
         }
 
-        double systemSizeKw = calculateSystemSize(monthlyUnits, cfg.getPsh());
+        double idealSystemSizeKw = calculateSystemSize(monthlyUnits, cfg.getPsh());
+        PanelRecommendation panelRec = buildPanelRecommendation(idealSystemSizeKw, req.getAreaType());
+        double systemSizeKw = panelRec.getRecommendedSystemSizeKw();
         long installCost = Math.round(systemSizeKw * cfg.getCpkw());
         long subsidyAmount = calculateSubsidy(systemSizeKw, cfg.getCpkw(), req.getPropertyType());
         long netCost = installCost - subsidyAmount;
@@ -145,6 +207,8 @@ public class CalculatorService {
 
         return AssessmentResultData.builder()
                 .systemSizeKw(sizeRounded)
+                .idealSystemSizeKw(panelRec.getIdealSystemSizeKw())
+                .panelRecommendation(panelRec)
                 .installCost(installCost)
                 .monthlySavings(monthlySavings)
                 .annualSavings(annualSavings)
